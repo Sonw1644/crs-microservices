@@ -1,4 +1,4 @@
-package thanthaison.courseservice.Entity;
+package thanthaison.courseservice.entity;
 
 
 
