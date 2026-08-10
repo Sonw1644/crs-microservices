@@ -1,4 +1,4 @@
-package thanthaison.registrationservice.epository;
+package thanthaison.registrationservice.repository;
 
 
 
