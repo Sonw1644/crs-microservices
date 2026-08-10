@@ -1,8 +1,11 @@
 package thanthaison.courseservice.Controller;
 
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import thanthaison.courseservice.dto.CourseDTO;
 import thanthaison.courseservice.service.CourseService;
 import jakarta.validation.Valid;
+import org.springframework.stereotype.Service;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.*;
@@ -17,8 +20,10 @@ public class CourseController {
     private final CourseService courseService;
 
     @GetMapping
-    public List<CourseDTO> getAll() {
-        return courseService.getAll();
+    public Page<CourseDTO> search(
+            @RequestParam(required = false) String keyword,
+            Pageable pageable) {
+        return courseService.search(keyword, pageable);
     }
 
     @GetMapping("/{id}")
