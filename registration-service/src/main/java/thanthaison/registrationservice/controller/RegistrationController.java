@@ -1,5 +1,7 @@
 package thanthaison.registrationservice.controller;
 
+
+
 import thanthaison.registrationservice.dto.RegistrationRequestDTO;
 import thanthaison.registrationservice.entity.Registration;
 import thanthaison.registrationservice.service.RegistrationService;
@@ -15,13 +17,13 @@ public class RegistrationController {
     private final RegistrationService registrationService;
 
     @PostMapping
-    @ResponseStatus (HttpStatus.CREATED)
+    @ResponseStatus(HttpStatus.CREATED)
     public Registration register(@Valid @RequestBody RegistrationRequestDTO dto) {
         return registrationService.register(dto);
     }
 
     @DeleteMapping("/{id}")
-    public void cancel (@PathVariable Long id) {
+    public void cancel(@PathVariable Long id) {
         registrationService.cancel(id);
     }
 }

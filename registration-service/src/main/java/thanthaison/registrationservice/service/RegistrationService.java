@@ -1,12 +1,14 @@
 package thanthaison.registrationservice.service;
 
 
+
 import thanthaison.registrationservice.client.CourseClient;
 import thanthaison.registrationservice.dto.RegistrationRequestDTO;
 import thanthaison.registrationservice.entity.Registration;
 import thanthaison.registrationservice.repository.RegistrationRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
+
 import java.time.LocalDateTime;
 import java.util.NoSuchElementException;
 
@@ -19,33 +21,36 @@ public class RegistrationService {
     private final RegistrationRepository registrationRepository;
     private final CourseClient courseClient;
 
-    public Registration register (RegistrationRequestDTO dto) {
-        if (registrationRepository.existsByStudentIdAndCourseIdAndTrangThai(dto.getStudentId(), dto.getCourseId(), DA_DANG_KY)) {
+    public Registration register(RegistrationRequestDTO dto) {
+        if (registrationRepository.existsByStudentIdAndCourseIdAndTrangThai(
+                dto.getStudentId(), dto.getCourseId(), DA_DANG_KY)) {
             throw new IllegalStateException("Sinh vien da dang ky mon hoc nay roi");
         }
 
-        // Bước 1: gọi sang course-service để trừ chỗ TRƯỚC
-        courseClient.reserveSeat (dto.getCourseId());
+        // Bước 1: Gọi sang course-service trừ chỗ trước
+        courseClient.reserveSeat(dto.getCourseId());
 
-        // Bước 2: chỉ lưu Registration SAU KHI course-service xác nhận thành công
+        // Bước 2: Chỉ lưu Registration sau khi course-service trừ chỗ thành công
         Registration registration = new Registration();
-        registration.setStudentId (dto.getStudentId());
+        registration.setStudentId(dto.getStudentId());
         registration.setCourseId(dto.getCourseId());
-        registration.setTrangThai (DA_DANG_KY);
-        registration.setNgayDangKy (LocalDateTime.now());
+        registration.setTrangThai(DA_DANG_KY);
+        registration.setNgayDangKy(LocalDateTime.now());
+
         return registrationRepository.save(registration);
     }
 
-    public void cancel (Long registrationId) {
+    public void cancel(Long registrationId) {
         Registration registration = registrationRepository.findById(registrationId)
-                .orElseThrow (() -> new NoSuchElementException("Khong tim thay dang ky id=" + registrationId));
+                .orElseThrow(() -> new NoSuchElementException("Khong tim thay dang ky id=" + registrationId));
 
         if (DA_HUY.equals(registration.getTrangThai())) {
             throw new IllegalStateException("Dang ky nay da duoc huy truoc do");
         }
 
-        // Gọi sang course-service để hoàn trả chỗ TRƯỚC khi đổi trạng thái
-        courseClient.releaseSeat (registration.getCourseId());
+        // Gọi sang course-service để hoàn chỗ trước khi đổi trạng thái
+        courseClient.releaseSeat(registration.getCourseId());
+
         registration.setTrangThai(DA_HUY);
         registrationRepository.save(registration);
     }
