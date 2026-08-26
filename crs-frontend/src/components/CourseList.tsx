@@ -6,9 +6,18 @@ interface CourseListProps {
     state: LoadState;
     errorMessage: string;
     onRetry: () => void;
+    onEdit?: (course: Course) => void;
+    onDelete?: (course: Course) => void;
 }
 
-export default function CourseList({ courses, state, errorMessage, onRetry }: CourseListProps) {
+export default function CourseList({
+                                       courses,
+                                       state,
+                                       errorMessage,
+                                       onRetry,
+                                       onEdit,
+                                       onDelete,
+                                   }: CourseListProps) {
     if (state === 'loading') {
         return (
             <div style={{ padding: '48px 0', textAlign: 'center', color: '#64748b' }}>
@@ -58,6 +67,8 @@ export default function CourseList({ courses, state, errorMessage, onRetry }: Co
         );
     }
 
+    const showActions = !!onEdit || !!onDelete;
+
     return (
         <div
             style={{
@@ -71,12 +82,17 @@ export default function CourseList({ courses, state, errorMessage, onRetry }: Co
                 <thead>
                 <tr style={{ backgroundColor: '#f8fafc', borderBottom: '1px solid #e2e8f0' }}>
                     <th style={{ padding: '12px 20px', fontWeight: 600, color: '#334155' }}>Tên môn học</th>
-                    <th style={{ padding: '12px 20px', fontWeight: 600, color: '#334155', textAlign: 'center', width: 130 }}>
+                    <th style={{ padding: '12px 20px', fontWeight: 600, color: '#334155', textAlign: 'center', width: 110 }}>
                         Số tín chỉ
                     </th>
-                    <th style={{ padding: '12px 20px', fontWeight: 600, color: '#334155', textAlign: 'center', width: 170 }}>
+                    <th style={{ padding: '12px 20px', fontWeight: 600, color: '#334155', textAlign: 'center', width: 150 }}>
                         Số chỗ còn lại
                     </th>
+                    {showActions && (
+                        <th style={{ padding: '12px 20px', fontWeight: 600, color: '#334155', textAlign: 'center', width: 140 }}>
+                            Thao tác
+                        </th>
+                    )}
                 </tr>
                 </thead>
                 <tbody>
@@ -108,9 +124,48 @@ export default function CourseList({ courses, state, errorMessage, onRetry }: Co
                           color: isFull ? '#dc2626' : '#16a34a',
                       }}
                   >
-                    {course.soChoConLai} / {course.soChoToiDa} {isFull ? '(Hết chỗ)' : ''}
+                    {course.soChoConLai} / {course.soChoToiDa}
                   </span>
                             </td>
+                            {showActions && (
+                                <td style={{ padding: '14px 20px', textAlign: 'center' }}>
+                                    {onEdit && (
+                                        <button
+                                            onClick={() => onEdit(course)}
+                                            style={{
+                                                padding: '4px 10px',
+                                                backgroundColor: '#eff6ff',
+                                                color: '#2563eb',
+                                                border: '1px solid #bfdbfe',
+                                                borderRadius: 4,
+                                                cursor: 'pointer',
+                                                fontSize: 12,
+                                                fontWeight: 600,
+                                                marginRight: 6,
+                                            }}
+                                        >
+                                            Sửa
+                                        </button>
+                                    )}
+                                    {onDelete && (
+                                        <button
+                                            onClick={() => onDelete(course)}
+                                            style={{
+                                                padding: '4px 10px',
+                                                backgroundColor: '#fef2f2',
+                                                color: '#dc2626',
+                                                border: '1px solid #fecaca',
+                                                borderRadius: 4,
+                                                cursor: 'pointer',
+                                                fontSize: 12,
+                                                fontWeight: 600,
+                                            }}
+                                        >
+                                            Xóa
+                                        </button>
+                                    )}
+                                </td>
+                            )}
                         </tr>
                     );
                 })}
