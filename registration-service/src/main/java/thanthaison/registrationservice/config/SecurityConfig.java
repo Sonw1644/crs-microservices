@@ -1,6 +1,5 @@
 package thanthaison.registrationservice.config;
 
-
 import thanthaison.registrationservice.security.JwtAuthFilter;
 import lombok.RequiredArgsConstructor;
 import org.springframework.context.annotation.Bean;
@@ -22,7 +21,8 @@ public class SecurityConfig {
                 .csrf(csrf -> csrf.disable())
                 .sessionManagement(sm -> sm.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
                 .authorizeHttpRequests(auth -> auth
-                        .requestMatchers("/registrations/**").authenticated() // Mọi endpoint đăng ký cần JWT
+                        // Yêu cầu xác thực (cần Token) đối với mọi endpoint đăng ký học phần
+                        .requestMatchers("/registrations/**").authenticated()
                         .anyRequest().permitAll()
                 )
                 .addFilterBefore(jwtAuthFilter, UsernamePasswordAuthenticationFilter.class);
