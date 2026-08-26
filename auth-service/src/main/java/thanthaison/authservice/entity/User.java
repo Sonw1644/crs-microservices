@@ -1,4 +1,5 @@
-package thanthaison.authservice.Entity;
+package thanthaison.authservice.entity;
+
 
 
 import jakarta.persistence.*;
@@ -12,6 +13,7 @@ import lombok.NoArgsConstructor;
 @NoArgsConstructor
 @AllArgsConstructor
 public class User {
+
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;

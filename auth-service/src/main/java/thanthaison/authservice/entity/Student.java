@@ -1,4 +1,5 @@
-package thanthaison.authservice.Entity;
+package thanthaison.authservice.entity; // Đã sửa Entity thành entity (viết thường chữ e)
+
 
 import jakarta.persistence.*;
 import lombok.AllArgsConstructor;
@@ -11,6 +12,7 @@ import lombok.NoArgsConstructor;
 @NoArgsConstructor
 @AllArgsConstructor
 public class Student {
+
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;

@@ -1,7 +1,7 @@
 package thanthaison.authservice.config;
 
-import thanthaison.authservice.Entity.Student;
-import thanthaison.authservice.Entity.User;
+import thanthaison.authservice.entity.Student;
+import thanthaison.authservice.entity.User;
 import thanthaison.authservice.repository.UserRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.boot.CommandLineRunner;
@@ -23,6 +23,7 @@ public class DataSeeder implements CommandLineRunner {
         }
         if (userRepository.findByUsername("student1").isEmpty()) {
             User student = new User();
+
             student.setUsername("student1");
             student.setPassword(passwordEncoder.encode("student123"));
             student.setRole("STUDENT");
