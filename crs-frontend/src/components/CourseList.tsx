@@ -8,6 +8,8 @@ interface CourseListProps {
     onRetry: () => void;
     onEdit?: (course: Course) => void;
     onDelete?: (course: Course) => void;
+    onRegister?: (course: Course) => void;
+    registeringId?: number | null;
 }
 
 export default function CourseList({
@@ -17,6 +19,8 @@ export default function CourseList({
                                        onRetry,
                                        onEdit,
                                        onDelete,
+                                       onRegister,
+                                       registeringId,
                                    }: CourseListProps) {
     if (state === 'loading') {
         return (
@@ -28,31 +32,9 @@ export default function CourseList({
 
     if (state === 'error') {
         return (
-            <div
-                style={{
-                    padding: 16,
-                    backgroundColor: '#fef2f2',
-                    border: '1px solid #fee2e2',
-                    borderRadius: 8,
-                    color: '#991b1b',
-                    textAlign: 'center',
-                    margin: '16px 0',
-                }}
-            >
+            <div style={{ padding: 16, backgroundColor: '#fef2f2', border: '1px solid #fee2e2', borderRadius: 8, color: '#991b1b', textAlign: 'center', margin: '16px 0' }}>
                 <p style={{ margin: '0 0 10px 0', fontSize: 14 }}>{errorMessage}</p>
-                <button
-                    onClick={onRetry}
-                    style={{
-                        padding: '6px 14px',
-                        backgroundColor: '#dc2626',
-                        color: '#fff',
-                        border: 'none',
-                        borderRadius: 6,
-                        cursor: 'pointer',
-                        fontSize: 13,
-                        fontWeight: 500,
-                    }}
-                >
+                <button onClick={onRetry} style={{ padding: '6px 14px', backgroundColor: '#dc2626', color: '#fff', border: 'none', borderRadius: 6, cursor: 'pointer', fontSize: 13, fontWeight: 500 }}>
                     Thử lại
                 </button>
             </div>
@@ -67,101 +49,61 @@ export default function CourseList({
         );
     }
 
-    const showActions = !!onEdit || !!onDelete;
+    const showActions = !!onEdit || !!onDelete || !!onRegister;
 
     return (
-        <div
-            style={{
-                border: '1px solid #e2e8f0',
-                borderRadius: 8,
-                overflow: 'hidden',
-                boxShadow: '0 1px 2px 0 rgba(0, 0, 0, 0.05)',
-            }}
-        >
+        <div style={{ border: '1px solid #e2e8f0', borderRadius: 8, overflow: 'hidden', boxShadow: '0 1px 2px 0 rgba(0, 0, 0, 0.05)' }}>
             <table style={{ width: '100%', borderCollapse: 'collapse', textAlign: 'left', fontSize: 14 }}>
                 <thead>
                 <tr style={{ backgroundColor: '#f8fafc', borderBottom: '1px solid #e2e8f0' }}>
                     <th style={{ padding: '12px 20px', fontWeight: 600, color: '#334155' }}>Tên môn học</th>
-                    <th style={{ padding: '12px 20px', fontWeight: 600, color: '#334155', textAlign: 'center', width: 110 }}>
-                        Số tín chỉ
-                    </th>
-                    <th style={{ padding: '12px 20px', fontWeight: 600, color: '#334155', textAlign: 'center', width: 150 }}>
-                        Số chỗ còn lại
-                    </th>
-                    {showActions && (
-                        <th style={{ padding: '12px 20px', fontWeight: 600, color: '#334155', textAlign: 'center', width: 140 }}>
-                            Thao tác
-                        </th>
-                    )}
+                    <th style={{ padding: '12px 20px', fontWeight: 600, color: '#334155', textAlign: 'center', width: 110 }}>Số tín chỉ</th>
+                    <th style={{ padding: '12px 20px', fontWeight: 600, color: '#334155', textAlign: 'center', width: 150 }}>Số chỗ còn lại</th>
+                    {showActions && <th style={{ padding: '12px 20px', fontWeight: 600, color: '#334155', textAlign: 'center', width: 150 }}>Thao tác</th>}
                 </tr>
                 </thead>
                 <tbody>
                 {courses.map((course, idx) => {
                     const isFull = course.soChoConLai === 0;
+                    const isRegistering = registeringId === course.id;
+
                     return (
-                        <tr
-                            key={course.id}
-                            style={{
-                                borderBottom: idx === courses.length - 1 ? 'none' : '1px solid #f1f5f9',
-                                backgroundColor: '#ffffff',
-                            }}
-                        >
-                            <td style={{ padding: '14px 20px', fontWeight: 500, color: '#0f172a' }}>
-                                {course.tenMonHoc}
-                            </td>
-                            <td style={{ padding: '14px 20px', textAlign: 'center', color: '#475569' }}>
-                                {course.soTinChi}
-                            </td>
+                        <tr key={course.id} style={{ borderBottom: idx === courses.length - 1 ? 'none' : '1px solid #f1f5f9', backgroundColor: '#ffffff' }}>
+                            <td style={{ padding: '14px 20px', fontWeight: 500, color: '#0f172a' }}>{course.tenMonHoc}</td>
+                            <td style={{ padding: '14px 20px', textAlign: 'center', color: '#475569' }}>{course.soTinChi}</td>
                             <td style={{ padding: '14px 20px', textAlign: 'center' }}>
-                  <span
-                      style={{
-                          display: 'inline-block',
-                          padding: '4px 10px',
-                          borderRadius: 12,
-                          fontSize: 13,
-                          fontWeight: 600,
-                          backgroundColor: isFull ? '#fee2e2' : '#f0fdf4',
-                          color: isFull ? '#dc2626' : '#16a34a',
-                      }}
-                  >
+                  <span style={{ display: 'inline-block', padding: '4px 10px', borderRadius: 12, fontSize: 13, fontWeight: 600, backgroundColor: isFull ? '#fee2e2' : '#f0fdf4', color: isFull ? '#dc2626' : '#16a34a' }}>
                     {course.soChoConLai} / {course.soChoToiDa}
                   </span>
                             </td>
                             {showActions && (
                                 <td style={{ padding: '14px 20px', textAlign: 'center' }}>
                                     {onEdit && (
-                                        <button
-                                            onClick={() => onEdit(course)}
-                                            style={{
-                                                padding: '4px 10px',
-                                                backgroundColor: '#eff6ff',
-                                                color: '#2563eb',
-                                                border: '1px solid #bfdbfe',
-                                                borderRadius: 4,
-                                                cursor: 'pointer',
-                                                fontSize: 12,
-                                                fontWeight: 600,
-                                                marginRight: 6,
-                                            }}
-                                        >
+                                        <button onClick={() => onEdit(course)} style={{ padding: '4px 10px', backgroundColor: '#eff6ff', color: '#2563eb', border: '1px solid #bfdbfe', borderRadius: 4, cursor: 'pointer', fontSize: 12, fontWeight: 600, marginRight: 6 }}>
                                             Sửa
                                         </button>
                                     )}
                                     {onDelete && (
+                                        <button onClick={() => onDelete(course)} style={{ padding: '4px 10px', backgroundColor: '#fef2f2', color: '#dc2626', border: '1px solid #fecaca', borderRadius: 4, cursor: 'pointer', fontSize: 12, fontWeight: 600 }}>
+                                            Xóa
+                                        </button>
+                                    )}
+                                    {onRegister && (
                                         <button
-                                            onClick={() => onDelete(course)}
+                                            onClick={() => onRegister(course)}
+                                            disabled={isFull || isRegistering}
                                             style={{
-                                                padding: '4px 10px',
-                                                backgroundColor: '#fef2f2',
-                                                color: '#dc2626',
-                                                border: '1px solid #fecaca',
-                                                borderRadius: 4,
-                                                cursor: 'pointer',
-                                                fontSize: 12,
+                                                padding: '6px 14px',
+                                                backgroundColor: isFull ? '#f1f5f9' : '#059669',
+                                                color: isFull ? '#94a3b8' : '#ffffff',
+                                                border: isFull ? '1px solid #cbd5e1' : 'none',
+                                                borderRadius: 6,
+                                                cursor: isFull || isRegistering ? 'not-allowed' : 'pointer',
+                                                fontSize: 13,
                                                 fontWeight: 600,
                                             }}
                                         >
-                                            Xóa
+                                            {isRegistering ? 'Đang xử lý...' : isFull ? 'Hết chỗ' : 'Đăng ký'}
                                         </button>
                                     )}
                                 </td>
