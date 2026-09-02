@@ -13,26 +13,23 @@ import reactor.core.publisher.Mono;
 @Component
 public class ApiKeyFilter implements GlobalFilter, Ordered {
 
-    // Giá trị mặc định nếu ứng dụng thiếu thuộc tính partner.api-key trong application.yml
+    // Thêm giá trị mặc định đằng sau dấu hai chấm (:)
     @Value("${partner.api-key:crs-partner-key-2026}")
-    private String validApiKey;
+    private String requiredApiKey;
 
     @Override
     public Mono<Void> filter(ServerWebExchange exchange, GatewayFilterChain chain) {
         ServerHttpRequest request = exchange.getRequest();
         String path = request.getURI().getPath();
 
-        // Chỉ áp dụng lọc API Key cho các route dành cho đối tác /api/public/courses
-        if (path == null || !path.startsWith("/api/public/courses")) {
-            return chain.filter(exchange);
-        }
+        // Chỉ kiểm tra API Key với các đường dẫn đối tác /api/public/**
+        if (path != null && path.startsWith("/api/public/")) {
+            String apiKeyHeader = request.getHeaders().getFirst("X-API-KEY");
 
-        String apiKey = request.getHeaders().getFirst("X-API-KEY");
-
-        // Kiểm tra X-API-KEY từ Header có khớp với hằng số partner key không
-        if (apiKey == null || !validApiKey.equals(apiKey)) {
-            exchange.getResponse().setStatusCode(HttpStatus.FORBIDDEN); // 403 Forbidden
-            return exchange.getResponse().setComplete();
+            if (apiKeyHeader == null || !apiKeyHeader.equals(requiredApiKey)) {
+                exchange.getResponse().setStatusCode(HttpStatus.FORBIDDEN);
+                return exchange.getResponse().setComplete();
+            }
         }
 
         return chain.filter(exchange);
@@ -40,6 +37,6 @@ public class ApiKeyFilter implements GlobalFilter, Ordered {
 
     @Override
     public int getOrder() {
-        return -2; // Chạy trước AuthHeaderFilter (order = -1) cho riêng route này
+        return 0;
     }
 }

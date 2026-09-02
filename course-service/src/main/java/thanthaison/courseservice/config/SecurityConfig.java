@@ -1,7 +1,6 @@
 package thanthaison.courseservice.config;
 
-
-
+import thanthaison.courseservice.security.JwtAuthFilter;
 import lombok.RequiredArgsConstructor;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
@@ -10,7 +9,6 @@ import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.http.SessionCreationPolicy;
 import org.springframework.security.web.SecurityFilterChain;
 import org.springframework.security.web.authentication.UsernamePasswordAuthenticationFilter;
-import thanthaison.courseservice.security.JwtAuthFilter;
 
 @Configuration
 @RequiredArgsConstructor
@@ -24,11 +22,18 @@ public class SecurityConfig {
                 .csrf(csrf -> csrf.disable())
                 .sessionManagement(sm -> sm.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
                 .authorizeHttpRequests(auth -> auth
-                        .requestMatchers("/internal/**").permitAll() // API nội bộ dành cho registration-service gọi sang
-                        .requestMatchers(HttpMethod.GET, "/courses/**").permitAll() // Cho phép xem môn học public
-                        .requestMatchers(HttpMethod.POST, "/courses/**").hasRole("ADMIN")
-                        .requestMatchers(HttpMethod.PUT, "/courses/**").hasRole("ADMIN")
-                        .requestMatchers(HttpMethod.DELETE, "/courses/**").hasRole("ADMIN")
+                        // 1. Cho phép truy cập nội bộ từ registration-service
+                        .requestMatchers("/internal/**").permitAll()
+
+                        // 2. Cho phép xem danh sách & chi tiết môn học tự do (GET /courses và GET /courses/**)
+                        .requestMatchers(HttpMethod.GET, "/courses", "/courses/**").permitAll()
+
+                        // 3. Chỉ ADMIN mới được Thêm / Sửa / Xóa môn học (chấp nhận cả ADMIN lẫn ROLE_ADMIN)
+                        .requestMatchers(HttpMethod.POST, "/courses", "/courses/**").hasAnyAuthority("ADMIN", "ROLE_ADMIN")
+                        .requestMatchers(HttpMethod.PUT, "/courses", "/courses/**").hasAnyAuthority("ADMIN", "ROLE_ADMIN")
+                        .requestMatchers(HttpMethod.DELETE, "/courses", "/courses/**").hasAnyAuthority("ADMIN", "ROLE_ADMIN")
+
+                        // 4. Các request còn lại bắt buộc đăng nhập
                         .anyRequest().authenticated()
                 )
                 .addFilterBefore(jwtAuthFilter, UsernamePasswordAuthenticationFilter.class);

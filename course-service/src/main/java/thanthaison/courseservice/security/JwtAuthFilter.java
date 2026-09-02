@@ -1,6 +1,5 @@
 package thanthaison.courseservice.security;
 
-
 import io.jsonwebtoken.Claims;
 import io.jsonwebtoken.Jwts;
 import io.jsonwebtoken.security.Keys;
@@ -26,6 +25,13 @@ public class JwtAuthFilter extends OncePerRequestFilter {
     @Value("${jwt.secret}")
     private String secret;
 
+    // Bỏ qua filter này đối với các request nội bộ
+    @Override
+    protected boolean shouldNotFilter(HttpServletRequest request) {
+        String path = request.getServletPath();
+        return path.startsWith("/internal/");
+    }
+
     @Override
     protected void doFilterInternal(HttpServletRequest request,
                                     HttpServletResponse response,
@@ -46,8 +52,23 @@ public class JwtAuthFilter extends OncePerRequestFilter {
                 String username = claims.getSubject();
                 String role = claims.get("role", String.class);
 
+                // Tránh lỗi ép kiểu ClassCastException từ Integer sang Long
+                Object userIdObj = claims.get("userId");
+                Long userId = null;
+                if (userIdObj instanceof Number num) {
+                    userId = num.longValue();
+                }
+
+                // Cung cấp cả 2 định dạng có và không có tiền tố ROLE_ để khớp với SecurityConfig
+                List<SimpleGrantedAuthority> authorities = List.of(
+                        new SimpleGrantedAuthority("ROLE_" + role),
+                        new SimpleGrantedAuthority(role)
+                );
+
                 var authToken = new UsernamePasswordAuthenticationToken(
-                        username, null, List.of(new SimpleGrantedAuthority("ROLE_" + role))
+                        username,
+                        userId,
+                        authorities
                 );
 
                 SecurityContextHolder.getContext().setAuthentication(authToken);
